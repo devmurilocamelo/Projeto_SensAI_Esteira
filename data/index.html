@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SensAI Technologies | Dashboard Industrial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00E676" />
+                                <stop offset="100%" style="stop-color:#1DE9B6" />
+                            </linearGradient>
+                        </defs>
+                        <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="url(#logo-grad)"
+                            stroke-width="2" />
+                        <path d="M14 28 C 10 24, 10 16, 20 16 C 30 16, 30 8, 26 4" fill="none" stroke="#00E676"
+                            stroke-width="2" />
+                        <path d="M26 12 C 30 16, 30 24, 20 24 C 10 24, 10 32, 14 36" fill="none" stroke="#00E676"
+                            stroke-width="2" />
+                        <circle cx="20" cy="20" r="3" fill="#fff" />
+                    </svg>
+                </div>
+                <div class="brand">
+                    <h1>SensAI <span>Technologies</span></h1>
+                    <span class="subtitle">Predictive Conveyor Gêmeo Digital</span>
+                </div>
+            </div>
+            <div class="status-panel">
+                <div class="ws-status" id="ws-status">
+                    <div class="indicator disconnected" id="ws-indicator"></div>
+                    <span id="ws-text">Desconectado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ALERTAS IA / EMERGÊNCIA -->
+        <div class="alert-bar hidden" id="alert-bar">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-text" id="alert-text">Alerta do Sistema</div>
+        </div>
+
+        <main class="grid-layout">
+            <!-- COLUNA ESQUERDA: Gêmeo Digital & Telemetria -->
+            <div class="left-col">
+                <!-- CLONE DO LCD -->
+                <section class="card lcd-card">
+                    <h2>Display Físico (Clone I2C)</h2>
+                    <div class="lcd-bezel">
+                        <div class="lcd-screen">
+                            <div class="lcd-line" id="lcd-line1"> SensAI </div>
+                            <div class="lcd-line" id="lcd-line2"> Technologies </div>
+                        </div>
+                    </div>
+                    <div class="system-state">
+                        <span class="state-label">Estado da Máquina:</span>
+                        <span class="badge badge-locked" id="badge-estado">BLOQUEADO</span>
+                    </div>
+                </section>
+
+                <!-- ESTEIRA ANIMADA -->
+                <section class="card conveyor-card">
+                    <h2>Esteira Transportadora</h2>
+                    <div class="conveyor-system">
+                        <div class="roller left-roller"></div>
+                        <div class="belt-container" id="belt">
+                            <!-- Caixas serão instanciadas aqui via JS -->
+                        </div>
+                        <div class="roller right-roller"></div>
+                    </div>
+                    <div class="conveyor-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="val-produtos">0</span>
+                            <span class="stat-label">Produtos Contados</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value"><span id="val-rpm">0</span> <small>RPM</small></span>
+                            <span class="stat-label">Velocidade Atual</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TELEMETRIA SENSORIAL -->
+                <section class="telemetry-grid">
+                    <div class="card metric-card">
+                        <h3>Temperatura do Motor</h3>
+                        <div class="metric-value temp-color"><span id="val-temp">24.0</span>°C</div>
+                        <div class="gauge-container">
+                            <div class="gauge-fill temp-bg" id="gauge-temp" style="width: 20%;"></div>
+                        </div>
+                        <div class="metric-footer">Limite Preditivo: 50°C</div>
+                    </div>
+                    <div class="card metric-card">
+                        <h3>Carga Aplicada</h3>
+                        <div class="metric-value load-color"><span id="val-carga">0</span>%</div>
+                        <div class="gauge-container">
+                            <div class="gauge-fill load-bg" id="gauge-carga" style="width: 0%;"></div>
+                        </div>
+                        <div class="metric-footer">Monitoramento de Torque</div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUNA DIREITA: Controles & IA -->
+            <div class="right-col">
+                <!-- CONTROLE REMOTO -->
+                <section class="card control-card">
+                    <h2>Painel de Controle Remoto</h2>
+                    <div class="btn-grid">
+                        <button class="btn btn-green" id="btn-ligar">Ligar Esteira</button>
+                        <button class="btn btn-dark" id="btn-desligar">Desligar Esteira</button>
+                    </div>
+                    <button class="btn btn-emergency pulse" id="btn-emergencia">PARADA DE EMERGÊNCIA CRÍTICA</button>
+
+                    <div class="demo-panel">
+                        <div class="demo-header">Modo Demonstração (Injeção de Falhas)</div>
+                        <button class="btn btn-warning" id="btn-sobrecarga">Injetar Sobrecarga Severa</button>
+                        <button class="btn btn-info" id="btn-simular-rfid">Simular Tag RFID (Desbloquear)</button>
+                    </div>
+                </section>
+
+                <!-- ASSISTENTE  -->
+                <section class="card ai-card">
+                    <div class="ai-header">
+                        <h2>Agente Cognitivo SensAI</h2>
+                        <div class="ai-settings-btn" id="btn-ai-config">⚙️ Configurações</div>
+                    </div>
+
+                    <div class="chat-container" id="chat-container">
+                        <div class="chat-message ai-message">
+                            <div class="msg-avatar">AI</div>
+                            <div class="msg-bubble">Olá. Sou o agente preditivo da SensAI Technologies. Estou
+                                monitorando os sensores da esteira em tempo real via Azure OpenAI.</div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Faça perguntas técnicas sobre a esteira..."
+                            autocomplete="off">
+                        <button id="btn-enviar-chat">Enviar</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE CONFIGURAÇÃO IA -->
+    <div class="modal-overlay hidden" id="modal-config">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Configurações do Agente Preditivo</h2>
+                <button class="close-btn" id="btn-close-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="ai-">Endpoint Azure OpenAI:</label>
+                    <input type="text" id="ai-endpoint"
+                        value="" placeholder="https://SEU-RECURSO.openai.azure.com/openai/deployments/gpt-4/chat/completions?api-version=2025-01-01-preview">
+                </div>
+                <div class="form-group">
+                    <label for="ai-token">Token de Acesso (API Key):</label>
+                    <input type="password" id="ai-token"
+                        value="" placeholder="Cole sua API Key aqui">
+                </div>
+                <p class="help-text">A IA analisa a telemetria a cada 3 segundos em busca de anomalias.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-green" id="btn-salvar-config">Salvar Configurações</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
